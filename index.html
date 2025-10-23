@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Like or Dislike</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 30px;
+        }
+        h1 {
+            font-size: 32px;
+            margin-bottom: 30px;
+        }
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        .vote-btn {
+            font-size: 40px;
+            padding: 20px 40px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            background-color: #f3f3f3;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .vote-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .like-active {
+            background-color: #a8e6a3;
+            border-color: #4caf50;
+        }
+        .dislike-active {
+            background-color: #f4a8a3;
+            border-color: #e53935;
+        }
+        textarea {
+            width: 60%;
+            height: 140px;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            resize: none;
+        }
+        .comment-buttons {
+            margin-top: 20px;
+        }
+        button.comment-btn {
+            padding: 10px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: #555;
+            color: white;
+            margin: 5px;
+        }
+        #comments-display {
+            margin-top: 25px;
+            font-size: 18px;
+            color: #333;
+        }
+        #reset-btn {
+            margin-top: 30px;
+            padding: 10px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background-color: #444;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Like or dislike</h1>
+
+    <div class="buttons-container">
+        <button id="likeBtn" class="vote-btn">👍 <span id="likeCount">100</span></button>
+        <button id="dislikeBtn" class="vote-btn">👎 <span id="dislikeCount">20</span></button>
+    </div>
+
+    <h2>Comments</h2>
+
+    <textarea id="commentBox" placeholder="Write a comment..."></textarea>
+
+    <div class="comment-buttons">
+        <button id="submitComment" class="comment-btn">Submit</button>
+        <button id="clearComment" class="comment-btn">Clear</button>
+    </div>
+
+    <div id="comments-display"></div>
+
+    <button id="reset-btn">Reset</button>
+
+    <script>
+        // Cookie helpers
+        function setCookie(name, value, days = 30) {
+            const d = new Date();
+            d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = `${name}=${value}; expires=${d.toUTCString()}; path=/`;
+        }
+
+        function getCookie(name) {
+            let cookieArr = document.cookie.split(";");
+            for (let cookie of cookieArr) {
+                let c = cookie.trim().split("=");
+                if (c[0] === name) return c[1];
+            }
+            return null;
+        }
+
+        function deleteCookie(name) {
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00; path=/`;
+        }
+
+        const likeBtn = document.getElementById('likeBtn');
+        const dislikeBtn = document.getElementById('dislikeBtn');
+        const likeCount = document.getElementById('likeCount');
+        const dislikeCount = document.getElementById('dislikeCount');
+        const commentBox = document.getElementById('commentBox');
+        const submitComment = document.getElementById('submitComment');
+        const clearComment = document.getElementById('clearComment');
+        const commentsDisplay = document.getElementById('comments-display');
+
+        function loadState() {
+            const vote = getCookie("vote");
+            const comment = getCookie("comment");
+            if (vote === "like") {
+                likeBtn.classList.add("like-active");
+                likeBtn.disabled = true;
+                dislikeBtn.disabled = true;
+            } else if (vote === "dislike") {
+                dislikeBtn.classList.add("dislike-active");
+                likeBtn.disabled = true;
+                dislikeBtn.disabled = true;
+            }
+            if (comment) {
+                commentsDisplay.innerText = comment;
+                commentBox.disabled = true;
+                submitComment.disabled = true;
+            }
+        }
+
+        likeBtn.onclick = () => {
+            likeCount.innerText = parseInt(likeCount.innerText) + 1;
+            setCookie("vote", "like");
+            likeBtn.classList.add("like-active");
+            likeBtn.disabled = true;
+            dislikeBtn.disabled = true;
+        };
+
+        dislikeBtn.onclick = () => {
+            dislikeCount.innerText = parseInt(dislikeCount.innerText) + 1;
+            setCookie("vote", "dislike");
+            dislikeBtn.classList.add("dislike-active");
+            likeBtn.disabled = true;
+            dislikeBtn.disabled = true;
+        };
+
+        submitComment.onclick = () => {
+            const comment = commentBox.value.trim();
+            if (comment !== "") {
+                setCookie("comment", comment);
+                commentsDisplay.innerText = comment;
+                commentBox.disabled = true;
+                submitComment.disabled = true;
+            }
+        };
+
+        clearComment.onclick = () => {
+            commentBox.value = "";
+        };
+
+        document.getElementById('reset-btn').onclick = () => {
+            deleteCookie("vote");
+            deleteCookie("comment");
+            likeBtn.disabled = false;
+            dislikeBtn.disabled = false;
+            likeBtn.classList.remove("like-active");
+            dislikeBtn.classList.remove("dislike-active");
+            likeCount.innerText = 100;
+            dislikeCount.innerText = 20;
+            commentsDisplay.innerText = "";
+            commentBox.value = "";
+            commentBox.disabled = false;
+            submitComment.disabled = false;
+        };
+
+        loadState();
+    </script>
+
+</body>
+</html>
